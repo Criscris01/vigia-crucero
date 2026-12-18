@@ -52,6 +52,7 @@ jobs:
         run: npm test
 
       - name: Revisar precios
+        id: check
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -70,6 +71,16 @@ jobs:
           git config user.name "vigia-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           bash watcher/save.sh
+
+      # Señal de vida: solo tras leer precios y guardarlos. Si healthchecks.io no la recibe en 4 h
+      # (GitHub caído, disparos que no corren, Royal bloqueando…), avisa por su cuenta a Telegram y ntfy.
+      - name: Señal de vida (healthchecks.io)
+        if: success() && steps.check.outputs.checked == 'true'
+        env:
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+        run: |
+          if [ -z "$HEALTHCHECK_URL" ]; then echo "Sin HEALTHCHECK_URL configurado"; exit 0; fi
+          curl -fsS -m 10 --retry 3 -o /dev/null "$HEALTHCHECK_URL" && echo "Señal enviada" || echo "No se pudo enviar la señal"
 
       - name: Avisar si algo falló
         if: failure()

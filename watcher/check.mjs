@@ -61,6 +61,8 @@ if (dryRun) {
 } else {
   fs.mkdirSync(path.dirname(HISTORY), { recursive: true });
   fs.writeFileSync(HISTORY, JSON.stringify(history, null, 1) + '\n');
+  // Le dice al workflow que hubo una lectura exitosa de precios (para la señal de vida a healthchecks.io).
+  if (process.env.GITHUB_OUTPUT && !(result instanceof Error)) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'checked=true\n');
   if (toSend) {
     const tags = { alert: ['ship', 'chart_with_downwards_trend'], unusual: ['ship', 'warning'], error: ['warning'] }[toSend.kind] || ['ship'];
     const opts = { priority: toSend.priority || 'default', tags };
