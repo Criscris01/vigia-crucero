@@ -3,7 +3,9 @@
 export function channelsFromEnv(env = process.env) {
   return {
     telegram: env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID ? { token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID } : null,
-    ntfy: env.NTFY_TOPIC ? { server: (env.NTFY_SERVER || 'https://ntfy.sh').replace(/\/$/, ''), topic: env.NTFY_TOPIC } : null,
+    // NTFY_TOKEN (opcional): con cuenta, ntfy.sh cuenta el límite diario por usuario y no por la
+    // dirección de internet, que en GitHub es compartida con miles de personas (error 429 del 18 dic).
+    ntfy: env.NTFY_TOPIC ? { server: (env.NTFY_SERVER || 'https://ntfy.sh').replace(/\/$/, ''), topic: env.NTFY_TOPIC, token: env.NTFY_TOKEN || null } : null,
   };
 }
 
@@ -26,7 +28,7 @@ export async function sendNtfy(cfg, title, lines, link, { priority = 'high', tag
   // Se usa el formato JSON de ntfy para que el título admita tildes y emojis.
   const r = await fetchFn(cfg.server, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...(cfg.token ? { authorization: `Bearer ${cfg.token}` } : {}) },
     body: JSON.stringify({
       topic: cfg.topic,
       title,
@@ -43,11 +45,19 @@ export async function sendNtfy(cfg, title, lines, link, { priority = 'high', tag
 export async function notifyAll(channels, title, lines, link, opts = {}, fetchFn = fetch) {
   const errors = [];
   const sent = [];
-  if (channels.telegram) {
-    try { await sendTelegram(channels.telegram, title, lines, link, fetchFn); sent.push('telegram'); } catch (e) { errors.push(`telegram: ${e.message}`); }
-  }
+  // ntfy primero: si falla, el mensaje de Telegram lo dice, para que te enteres aunque ntfy esté caído.
+  let ntfyNote = null;
   if (channels.ntfy) {
-    try { await sendNtfy(channels.ntfy, title, lines, link, opts, fetchFn); sent.push('ntfy'); } catch (e) { errors.push(`ntfy: ${e.message}`); }
+    try { await sendNtfy(channels.ntfy, title, lines, link, opts, fetchFn); sent.push('ntfy'); } catch (e) {
+      errors.push(`ntfy: ${e.message}`);
+      ntfyNote = /\b429\b/.test(e.message)
+        ? '⚠️ Este aviso no llegó a ntfy: se agotó su límite diario.'
+        : '⚠️ Este aviso no llegó a ntfy (falló el envío).';
+    }
+  }
+  if (channels.telegram) {
+    const tgLines = ntfyNote ? [...lines, '', ntfyNote] : lines;
+    try { await sendTelegram(channels.telegram, title, tgLines, link, fetchFn); sent.push('telegram'); } catch (e) { errors.push(`telegram: ${e.message}`); }
   }
   return { sent, errors };
 }

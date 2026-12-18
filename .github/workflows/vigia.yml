@@ -79,8 +79,14 @@ jobs:
         env:
           HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
         run: |
-          if [ -z "$HEALTHCHECK_URL" ]; then echo "Sin HEALTHCHECK_URL configurado"; exit 0; fi
-          curl -fsS -m 10 --retry 3 -o /dev/null "$HEALTHCHECK_URL" && echo "Señal enviada" || echo "No se pudo enviar la señal"
+          # Se quitan espacios o saltos de línea que pudieron colarse al pegar el secreto.
+          url="$(printf '%s' "$HEALTHCHECK_URL" | tr -d '[:space:]')"
+          if [ -z "$url" ]; then echo "Sin HEALTHCHECK_URL configurado"; exit 0; fi
+          # Diagnóstico sin revelar la URL completa: solo el servidor y el largo.
+          echo "Servidor: $(printf '%s' "$url" | sed -E 's#^(https?://[^/]+).*#\1#') · largo: ${#url}"
+          code="$(curl -sS -m 10 --retry 3 -o /tmp/hc.txt -w '%{http_code}' "$url" || true)"
+          echo "Respuesta: HTTP $code · $(head -c 80 /tmp/hc.txt 2>/dev/null)"
+          if [ "$code" = "200" ]; then echo "Señal enviada"; else echo "::warning::No se pudo enviar la señal a healthchecks.io (HTTP $code)"; fi
 
       - name: Avisar si algo falló
         if: failure()

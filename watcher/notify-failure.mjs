@@ -50,8 +50,9 @@ async function main() {
     if (r.ok) sent.push('telegram'); else console.error(`Telegram: ${r.status}`);
   }
   if (topic) {
+    const auth = process.env.NTFY_TOKEN ? { authorization: `Bearer ${process.env.NTFY_TOKEN}` } : {};
     const r = await fetch('https://ntfy.sh', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
+      method: 'POST', headers: { 'content-type': 'application/json', ...auth },
       body: JSON.stringify({ topic, title, message: lines.join('\n'), priority: 5, tags: ['rotating_light'], click: url }),
     }).catch((e) => ({ ok: false, status: e.message }));
     if (r.ok) sent.push('ntfy'); else console.error(`ntfy: ${r.status}`);
