@@ -30,7 +30,9 @@ Abre https://criscris01.github.io/vigia-crucero/ y agrégala a la pantalla de in
   sin precio, un salto de más de 25 %, o ningún precio visible.
 - **Problemas**: Royal bloquea o cambia su sistema (con la causa probable). Avisa al primer fallo y luego
   una vez al día si sigue fallando, y también cuando vuelve a funcionar.
-- **Falla del proceso en GitHub**: aviso con enlace al registro.
+- **Falla del proceso en GitHub**: un tropiezo aislado no avisa, porque la siguiente ejecución, 30 min
+  después, reintenta. Si ya van 3,5 h sin revisar, llega "🚨 El vigía lleva X h sin poder revisar", y se
+  repite cada 6 h mientras siga fallando.
 - Si GitHub deja de ejecutar revisiones, la página y la extensión muestran una alerta roja (⚠️ / `!`)
   pasadas 7 horas sin lectura. Este caso no puede llegar como notificación, porque no hay proceso que la envíe.
 
@@ -62,6 +64,11 @@ corrió ninguna en 6 horas. Por eso hay varias capas:
      - Request body: `{"ref":"main","inputs":{"force":"false"}}`
    - Notifications: activa "on failure".
    - Guarda y pulsa *Test run*: debe responder **204**.
+3. **Mantenimiento:**
+   - Renueva el token antes de que venza. Si vence, cron-job.org te avisa por correo y GitHub sigue
+     disparando solo, sin respaldo.
+   - GitHub retira en marzo de 2028 la versión de su API que se usa por defecto. Antes de esa fecha,
+     agrega el encabezado `X-GitHub-Api-Version` con la versión vigente.
 
 ## Ajustes
 Edita `data/settings.json` en GitHub (lápiz ✏️ → Commit changes):

@@ -31,7 +31,16 @@ jobs:
     steps:
       # Siempre la versión más nueva de main: una ejecución programada que GitHub atrasó traería
       # el historial de cuando debió correr y chocaría al guardar (falla del 18 dic).
-      - uses: actions/checkout@v5
+      # Con reintento: a veces el servidor de GitHub pierde la red un instante (falla del 18 dic, 20:00 UTC).
+      - id: checkout1
+        uses: actions/checkout@v5
+        continue-on-error: true
+        with:
+          ref: main
+      - if: steps.checkout1.outcome == 'failure'
+        run: sleep 20
+      - if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@v5
         with:
           ref: main
 
@@ -69,4 +78,11 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: node watcher/notify-failure.mjs
+          HISTORY_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/data/history.json
+        # Se descarga solo este archivo: funciona aunque la descarga del código haya fallado.
+        run: |
+          for i in 1 2 3; do
+            curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/main/watcher/notify-failure.mjs" -o /tmp/notify-failure.mjs && break
+            sleep 10
+          done
+          node /tmp/notify-failure.mjs
