@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Vigía de precios del crucero Southern Caribbean (Grandeur of the Seas, desde Cartagena).",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.mjs\"",
     "check": "node watcher/check.mjs",
     "check:dry": "node watcher/check.mjs --dry-run"
   }
