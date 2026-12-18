@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseCruise, mainPrice, snapshotChanged, seriesFor, statsFor,
-  detectAlerts, recommend, toCSV, buildRequestBody, GROUP_ID, mergeSnapshots, niceTicks, applyCheck, detectAnomalies,
+  detectAlerts, recommend, toCSV, buildRequestBody, GROUP_ID, mergeSnapshots, niceTicks, applyCheck, detectAnomalies, isDue,
 } from '../extension/lib/core.js';
 
 const price = (value, original) => (value == null ? null : { value, originalAmount: original ?? value + 500, discountAmount: 500, retrievedAt: 'x', currency: { code: 'USD' } });
@@ -193,7 +193,7 @@ test('applyCheck: error notifies once, then recovery notifies', () => {
 
 test('applyCheck: with summaryEveryRun sends a summary even without changes', () => {
   const s = { ...settings, summaryEveryRun: true };
-  const h1 = applyCheck(null, s, cruise({ d: [100, 110, 200, 300] }), 1000).history;
+  const h1 = applyCheck(null, s, cruise({ d: [100, 110, 200, 300] }), Date.UTC(2026, 11, 18, 12, 17)).history;
   const { notification } = applyCheck(h1, s, cruise({ d: [100, 110, 200, 300] }), Date.UTC(2026, 11, 18, 15, 17));
   assert.equal(notification.kind, 'summary');
   assert.match(notification.title, /resumen.*10:17/);
@@ -247,16 +247,36 @@ test('applyCheck: errors explain the likely cause and remind every 8 failures', 
   assert.match(reminder.title, /8 intentos/);
 });
 
+test('isDue: only when 170+ minutes passed since the last successful check', () => {
+  const H = 3600000;
+  const h = { checkLog: [{ t: 0, ok: true }, { t: 2 * H, ok: false, error: 'x' }] };
+  assert.equal(isDue(h, 2.5 * H), false);
+  assert.equal(isDue(h, 170 * 60000), true);
+  assert.equal(isDue({ checkLog: [] }, 0), true);
+  assert.equal(isDue(null, 0), true);
+});
+
+test('applyCheck: a long gap since the last good check is reported', () => {
+  const H = 3600000;
+  const h1 = applyCheck(null, settings, cruise({ d: [100, 110, 200, 300] }), 0).history;
+  const { notification } = applyCheck(h1, settings, cruise({ d: [100, 110, 200, 300] }), 10 * H);
+  assert.equal(notification.kind, 'unusual');
+  assert.equal(notification.priority, 'high');
+  assert.match(notification.lines[0], /10 horas sin revisiones/);
+  assert.equal(applyCheck(h1, settings, cruise({ d: [100, 110, 200, 300] }), 3 * H).notification, null);
+});
+
 test('applyCheck: keeps only the last 60 log entries', () => {
   const h = { snapshots: [], checkLog: Array.from({ length: 70 }, (_, i) => ({ t: i, ok: true })), meta: null, lastCheck: null };
   assert.equal(applyCheck(h, settings, new Error('x'), 99).history.checkLog.length, 60);
 });
 
-test('nextCronTime: next 3-hour slot at minute 17 UTC', async () => {
-  const { nextCronTime } = await import('../extension/data.js');
-  assert.equal(new Date(nextCronTime(Date.UTC(2026, 11, 18, 10, 0))).toISOString(), '2026-12-18T12:17:00.000Z');
-  assert.equal(new Date(nextCronTime(Date.UTC(2026, 11, 18, 12, 10))).toISOString(), '2026-12-18T12:17:00.000Z');
-  assert.equal(new Date(nextCronTime(Date.UTC(2026, 11, 18, 21, 30))).toISOString(), '2026-12-19T00:17:00.000Z');
+test('nextCheckTime: 170 min after last good check, at the next :07/:37 slot', async () => {
+  const { nextCheckTime } = await import('../extension/data.js');
+  const log = [{ t: Date.UTC(2026, 11, 18, 19, 44), ok: true }];
+  assert.equal(new Date(nextCheckTime(log, Date.UTC(2026, 11, 18, 19, 50))).toISOString(), '2026-12-18T22:37:00.000Z');
+  // Si ya está atrasada, la próxima es el siguiente disparo.
+  assert.equal(new Date(nextCheckTime(log, Date.UTC(2026, 11, 19, 3, 0))).toISOString(), '2026-12-19T03:07:00.000Z');
 });
 
 test('niceTicks gives round steps covering the range', () => {

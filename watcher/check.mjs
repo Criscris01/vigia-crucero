@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchCruise, applyCheck, mergeSnapshots, mainPrice, fmtUSD, fmtSailDate } from '../extension/lib/core.js';
+import { fetchCruise, applyCheck, mergeSnapshots, isDue, mainPrice, fmtUSD, fmtSailDate } from '../extension/lib/core.js';
 import { SEED_SNAPSHOTS } from '../extension/seed.js';
 import { channelsFromEnv, notifyAll } from './notify.mjs';
 
@@ -24,6 +24,14 @@ const readJson = (p, fallback) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync
 const settings = { alertCabins: ['MAIN', 'INTERIOR'], targets: {}, ...readJson(SETTINGS, {}) };
 const stored = readJson(HISTORY, { snapshots: [], checkLog: [], meta: null, lastCheck: null });
 stored.snapshots = mergeSnapshots(stored.snapshots || [], SEED_SNAPSHOTS);
+
+// Con --if-due solo revisa si pasaron ~3 h desde la última revisión exitosa. Así se puede disparar
+// el proceso muchas veces (cada 30 min, desde varios relojes) sin duplicar resúmenes.
+if (args.has('--if-due') && !testNotify && !isDue(stored, Date.now())) {
+  const last = [...stored.checkLog].reverse().find((e) => e.ok);
+  console.log(`Todavía no toca: última revisión hace ${Math.round((Date.now() - last.t) / 60000)} min.`);
+  process.exit(0);
+}
 
 let result;
 try { result = await fetchCruise(); } catch (e) { result = e instanceof Error ? e : new Error(String(e)); }

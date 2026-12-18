@@ -6,8 +6,6 @@ export const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main`;
 export const WEB_URL = `https://${OWNER.toLowerCase()}.github.io/${REPO}/`;
 export const ACTIONS_URL = `${REPO_URL}/actions/workflows/vigia.yml`;
 export const SETTINGS_EDIT_URL = `${REPO_URL}/edit/main/data/settings.json`;
-export const CRON_HOURS = 3;
-export const CRON_MINUTE = 17;
 
 export const isExtension = !!globalThis.chrome?.runtime?.id;
 // En una vista previa local (localhost) se leen los archivos de la carpeta del proyecto.
@@ -36,10 +34,17 @@ export async function loadShared() {
   }
 }
 
-/** Próxima revisión programada (aprox.), según el cron del workflow: cada 3 h en el minuto 17 UTC. */
-export function nextCronTime(now = Date.now()) {
-  const d = new Date(now);
-  d.setUTCMinutes(CRON_MINUTE, 0, 0);
-  while (d.getTime() <= now || d.getUTCHours() % CRON_HOURS !== 0) d.setUTCHours(d.getUTCHours() + 1);
+/**
+ * Próxima revisión (aprox.): el disparador corre en los minutos 7 y 37 de cada hora y revisa
+ * cuando pasaron 170 min desde la última revisión exitosa.
+ */
+export function nextCheckTime(checkLog, now = Date.now()) {
+  const lastOk = [...(checkLog || [])].reverse().find((e) => e.ok);
+  const due = Math.max(now, lastOk ? lastOk.t + 170 * 60000 : now);
+  const d = new Date(due);
+  const m = d.getUTCMinutes();
+  if (m <= 7) d.setUTCMinutes(7, 0, 0);
+  else if (m <= 37) d.setUTCMinutes(37, 0, 0);
+  else { d.setUTCHours(d.getUTCHours() + 1); d.setUTCMinutes(7, 0, 0); }
   return d.getTime();
 }

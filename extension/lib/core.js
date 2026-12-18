@@ -230,6 +230,15 @@ export function alertTitle(alerts) {
   return alerts.some((a) => a.type === 'newMin' || a.type === 'target') ? '🟢 Crucero: mínimo histórico' : '⬇️ Crucero: bajó el precio';
 }
 
+export const DUE_MINUTES = 170;      // intervalo mínimo entre revisiones (~3 h)
+export const GAP_ALERT_HOURS = 4.5;  // si pasa más que esto sin revisar, se avisa
+
+/** ¿Toca revisar? Sí si pasaron DUE_MINUTES desde la última revisión exitosa (o nunca hubo). */
+export function isDue(history, now) {
+  const lastOk = [...(history?.checkLog || [])].reverse().find((e) => e.ok);
+  return !lastOk || now - lastOk.t >= DUE_MINUTES * 60000;
+}
+
 /**
  * Un ciclo de revisión sobre el historial compartido (sin E/S).
  * `result` es el crucero leído ({sailings}) o un Error. Devuelve el historial nuevo y lo que hay que avisar.
@@ -275,12 +284,16 @@ export function applyCheck(history, settings, result, now) {
     h.lastCheck = { t: now, ok: true, error: null };
     h.checkLog.push({ t: now, ok: true, changed, alerts: alerts.length, anomalies: anomalies.length });
 
+    const lastOk = [...(history?.checkLog || [])].reverse().find((e) => e.ok);
+    const gapH = lastOk ? (now - lastOk.t) / 3600000 : 0;
+    const gapLine = gapH > GAP_ALERT_HOURS ? [`⚠️ Hubo ${Math.floor(gapH)} horas sin revisiones: GitHub no ejecutó a tiempo. Ya se retomó.`] : [];
     const lines = [
+      ...gapLine,
       ...(!wasOk ? ['✅ La revisión volvió a funcionar.'] : []),
       ...alerts.map(alertLine),
       ...anomalies.map((l) => `⚠️ ${l}`),
     ];
-    const kind = alerts.length ? 'alert' : anomalies.length ? 'unusual' : !wasOk ? 'recovered' : 'summary';
+    const kind = alerts.length ? 'alert' : anomalies.length || gapLine.length ? 'unusual' : !wasOk ? 'recovered' : 'summary';
     if (settings?.summaryEveryRun) lines.push(...(lines.length ? ['', 'Precios ahora:'] : []), ...summaryLines(h.snapshots, prevAuto, snap));
     if (lines.length) {
       const title = {

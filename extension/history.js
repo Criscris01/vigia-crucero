@@ -1,6 +1,6 @@
 import { CABINS, CABIN_LABELS, seriesFor, statsFor, recommend, toCSV, niceTicks, fmtUSD, fmtSailDate } from './lib/core.js';
 import { esc, fmtWhen, fmtDay, statusText, sailingCard, staleBanner } from './render.js';
-import { loadShared, isExtension, nextCronTime, ACTIONS_URL, SETTINGS_EDIT_URL } from './data.js';
+import { loadShared, isExtension, nextCheckTime, ACTIONS_URL, SETTINGS_EDIT_URL } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const COLORS = ['#0b397d', '#0f8a8a', '#d9651a', '#7b3fc4', '#b42318', '#4d7c0f'];
@@ -104,7 +104,7 @@ function render() {
   const { history, settings, offline, error, fetchedAt } = state;
   const snapshots = history.snapshots || [];
   $('status').innerHTML = statusText(history.lastCheck, snapshots.length);
-  $('next').textContent = `Próxima revisión en la nube: ~${fmtWhen(nextCronTime())} · actualizado aquí ${fmtWhen(fetchedAt)}`;
+  $('next').textContent = `Próxima revisión en la nube: ~${fmtWhen(nextCheckTime(history.checkLog))} · actualizado aquí ${fmtWhen(fetchedAt)}`;
   $('banner').innerHTML = (offline ? `<div class="banner">Sin conexión con GitHub (${esc(error)}). Muestro la última copia guardada.</div>` : '') + staleBanner(history.checkLog);
   if (history.meta?.name) $('title').textContent = `${history.meta.name} · ${history.meta.ship}`;
   const last = [...snapshots].reverse().find((s) => s.source !== 'manual') || snapshots[snapshots.length - 1];

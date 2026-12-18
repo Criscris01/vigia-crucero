@@ -2,10 +2,16 @@ name: Vigía de precios
 
 on:
   schedule:
-    # Cada 3 horas, en el minuto 17 (hora UTC). GitHub puede retrasarlo unos minutos.
-    - cron: '17 */3 * * *'
+    # GitHub puede retrasar o saltarse ejecuciones programadas. Por eso se dispara cada 30 min y el
+    # script solo revisa si pasaron ~3 h desde la última revisión exitosa (--if-due). Un reloj externo
+    # (cron-job.org, ver LEEME) dispara lo mismo por la API como respaldo.
+    - cron: '7,37 * * * *'
   workflow_dispatch:
     inputs:
+      force:
+        description: 'Revisar ya, aunque no hayan pasado 3 horas'
+        type: boolean
+        default: true
       test_notify:
         description: 'Enviar un aviso de prueba a Telegram y ntfy'
         type: boolean
@@ -37,7 +43,10 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: node watcher/check.mjs ${{ inputs.test_notify && '--test-notify' || '' }}
+        run: >-
+          node watcher/check.mjs
+          ${{ (github.event_name == 'schedule' || format('{0}', inputs.force) == 'false') && '--if-due' || '' }}
+          ${{ inputs.test_notify && '--test-notify' || '' }}
 
       - name: Guardar historial
         run: |
