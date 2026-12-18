@@ -1,0 +1,6 @@
+# Clave privada y paquete de la extensión: nunca al repositorio
+*.pem
+*.crx
+node_modules/
+data/import/
+.env

@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Vigía de precios – Royal Caribbean",
+  "version": "2.0.0",
+  "description": "Muestra el historial compartido (revisado en la nube cada 3 h) del crucero Southern Caribbean, Grandeur of the Seas, desde Cartagena.",
+  "permissions": ["storage", "alarms", "unlimitedStorage"],
+  "host_permissions": ["https://raw.githubusercontent.com/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Precios del crucero",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

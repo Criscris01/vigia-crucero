@@ -1,0 +1,4 @@
+{
+  "alertCabins": ["MAIN", "INTERIOR", "OUTSIDE", "BALCONY", "DELUXE"],
+  "targets": {}
+}

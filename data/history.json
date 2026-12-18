@@ -1,0 +1,140 @@
+{
+ "snapshots": [
+  {
+   "t": 1796749200000,
+   "source": "manual",
+   "note": "Captura de pantalla del 8 dic 2026",
+   "sailings": {
+    "2027-03-14": {
+     "main": 1434,
+     "prices": {
+      "INTERIOR": null,
+      "OUTSIDE": null,
+      "BALCONY": null,
+      "DELUXE": null
+     },
+     "original": {}
+    },
+    "2027-03-28": {
+     "prices": {
+      "INTERIOR": 1257,
+      "OUTSIDE": 1265,
+      "BALCONY": 2515,
+      "DELUXE": 2227
+     },
+     "original": {}
+    },
+    "2027-04-11": {
+     "main": 1313,
+     "prices": {
+      "INTERIOR": null,
+      "OUTSIDE": null,
+      "BALCONY": null,
+      "DELUXE": null
+     },
+     "original": {}
+    },
+    "2028-04-02": {
+     "main": 1371,
+     "prices": {
+      "INTERIOR": null,
+      "OUTSIDE": null,
+      "BALCONY": null,
+      "DELUXE": null
+     },
+     "original": {}
+    }
+   }
+  },
+  {
+   "t": 1797597926133,
+   "sailings": {
+    "2027-03-14": {
+     "prices": {
+      "INTERIOR": 1309.02,
+      "OUTSIDE": 1337.02,
+      "BALCONY": 1634.02,
+      "DELUXE": 1816.52
+     },
+     "original": {
+      "INTERIOR": 2202.02,
+      "OUTSIDE": 2247.02,
+      "BALCONY": 2778.02,
+      "DELUXE": 3464.02
+     }
+    },
+    "2027-03-28": {
+     "prices": {
+      "INTERIOR": 1299.02,
+      "OUTSIDE": 1365.52,
+      "BALCONY": 1931.52,
+      "DELUXE": 1972.52
+     },
+     "original": {
+      "INTERIOR": 2187.02,
+      "OUTSIDE": 2292.02,
+      "BALCONY": 3250.02,
+      "DELUXE": 3712.02
+     }
+    },
+    "2027-04-11": {
+     "prices": {
+      "INTERIOR": 1277.18,
+      "OUTSIDE": 1314.68,
+      "BALCONY": 1885.18,
+      "DELUXE": 2215.18
+     },
+     "original": {
+      "INTERIOR": 2129.18,
+      "OUTSIDE": 2189.18,
+      "BALCONY": 2866.18,
+      "DELUXE": 3695.18
+     }
+    },
+    "2028-04-02": {
+     "prices": {
+      "INTERIOR": 1307.31,
+      "OUTSIDE": 1337.31,
+      "BALCONY": 1869.81,
+      "DELUXE": 1900.31
+     },
+     "original": {
+      "INTERIOR": 1985.31,
+      "OUTSIDE": 2028.31,
+      "BALCONY": 2842.31,
+      "DELUXE": 3243.31
+     }
+    }
+   }
+  }
+ ],
+ "checkLog": [
+  {
+   "t": 1797597926133,
+   "ok": true,
+   "changed": true,
+   "alerts": 5
+  }
+ ],
+ "meta": {
+  "name": "Southern Caribbean Cruise",
+  "ship": "Grandeur of the Seas",
+  "links": {
+   "2027-03-14": "https://www.royalcaribbean.com/booking/landing?groupId=GR07CTG-3079501123&sailDate=2027-03-14&shipCode=GR&packageCode=GR7IP231&destinationCode=CARIB&selectedCurrencyCode=USD&country=COL",
+   "2027-03-28": "https://www.royalcaribbean.com/booking/landing?groupId=GR07CTG-3079501123&sailDate=2027-03-28&shipCode=GR&packageCode=GR7IP231&destinationCode=CARIB&selectedCurrencyCode=USD&country=COL",
+   "2027-04-11": "https://www.royalcaribbean.com/booking/landing?groupId=GR07CTG-3079501123&sailDate=2027-04-11&shipCode=GR&packageCode=GR7IP232&destinationCode=CARIB&selectedCurrencyCode=USD&country=COL",
+   "2028-04-02": "https://www.royalcaribbean.com/booking/landing?groupId=GR07CTG-3079501123&sailDate=2028-04-02&shipCode=GR&packageCode=GR07I201&destinationCode=CARIB&selectedCurrencyCode=USD&country=COL"
+  },
+  "endDates": {
+   "2027-03-14": "2027-03-21",
+   "2027-03-28": "2027-04-04",
+   "2027-04-11": "2027-04-18",
+   "2028-04-02": "2028-04-09"
+  }
+ },
+ "lastCheck": {
+  "t": 1797597926133,
+  "ok": true,
+  "error": null
+ }
+}

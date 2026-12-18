@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Precios del crucero</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { width: 430px; padding: 12px; }
+    header { margin-bottom: 10px; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">Southern Caribbean · Grandeur of the Seas</h1>
+    <div class="sub" id="status">Cargando…</div>
+  </header>
+  <main id="list"></main>
+  <div class="actions">
+    <button id="check">Actualizar</button>
+    <button id="history" class="ghost">Histórico y ajustes</button>
+    <a id="site" class="btn ghost" target="_blank">Ver en Royal</a>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

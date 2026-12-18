@@ -1,0 +1,12 @@
+{
+  "name": "Vigía de precios – Crucero",
+  "short_name": "Vigía crucero",
+  "start_url": "history.html",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0b397d",
+  "icons": [
+    { "src": "icons/icon48.png", "sizes": "48x48", "type": "image/png" },
+    { "src": "icons/icon128.png", "sizes": "128x128", "type": "image/png" }
+  ]
+}
