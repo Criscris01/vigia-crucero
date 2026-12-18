@@ -114,6 +114,12 @@
    "ok": true,
    "changed": true,
    "alerts": 5
+  },
+  {
+   "t": 1797598101780,
+   "ok": true,
+   "changed": false,
+   "alerts": 0
   }
  ],
  "meta": {
@@ -133,7 +139,7 @@
   }
  },
  "lastCheck": {
-  "t": 1797597926133,
+  "t": 1797598101780,
   "ok": true,
   "error": null
  }
