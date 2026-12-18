@@ -45,6 +45,15 @@ corrió ninguna en 6 horas. Por eso hay varias capas:
    del reloj de GitHub. Si el disparo falla (por ejemplo, el token venció), cron-job.org te avisa por correo.
 3. **Aviso de pausa**: si pasan más de 4,5 h sin revisar, la siguiente revisión te avisa por Telegram y ntfy.
 4. **Alerta roja** en la página y en la extensión si pasan más de 7 h sin lectura.
+5. **healthchecks.io (alarma externa)**: cada revisión exitosa le envía una señal de vida. Si pasan
+   4 h sin señal (GitHub caído, disparos que no corren, Royal bloqueando…), healthchecks.io avisa por
+   su cuenta a Telegram, ntfy y correo. Check "Vigía crucero": Period 3 h, Grace 1 h. Secreto: `HEALTHCHECK_URL`.
+
+### ntfy y su límite diario
+Sin cuenta, ntfy.sh limita los mensajes por dirección de internet, y los servidores de GitHub la comparten
+con muchas personas. Por eso a veces responde "429: daily message quota reached". Cuando pasa, el
+mensaje de Telegram lo indica. Para evitarlo: crea una cuenta gratis en ntfy.sh → Account → Access tokens
+→ crea un token, y guárdalo con `gh secret set NTFY_TOKEN --repo Criscris01/vigia-crucero`.
 
 ### Configurar el reloj externo (una sola vez)
 1. **Token de GitHub** (solo para disparar revisiones): en GitHub → Settings → Developer settings →
