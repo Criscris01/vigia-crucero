@@ -28,6 +28,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Secretos disponibles para todos los pasos. NTFY_TOKEN es opcional (cuenta de ntfy.sh).
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+      HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
     steps:
       # Siempre la versión más nueva de main: una ejecución programada que GitHub atrasó traería
       # el historial de cuando debió correr y chocaría al guardar (falla del 18 dic).
@@ -53,20 +60,12 @@ jobs:
 
       - name: Revisar precios
         id: check
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: >-
           node watcher/check.mjs
           ${{ (github.event_name == 'schedule' || format('{0}', inputs.force) == 'false') && '--if-due' || '' }}
           ${{ inputs.test_notify && '--test-notify' || '' }}
 
       - name: Guardar historial
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           git config user.name "vigia-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -76,8 +75,6 @@ jobs:
       # (GitHub caído, disparos que no corren, Royal bloqueando…), avisa por su cuenta a Telegram y ntfy.
       - name: Señal de vida (healthchecks.io)
         if: success() && steps.check.outputs.checked == 'true'
-        env:
-          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
         run: |
           # Se quitan espacios o saltos de línea que pudieron colarse al pegar el secreto.
           url="$(printf '%s' "$HEALTHCHECK_URL" | tr -d '[:space:]')"
@@ -91,9 +88,6 @@ jobs:
       - name: Avisar si algo falló
         if: failure()
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           HISTORY_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/data/history.json
         # Se descarga solo este archivo: funciona aunque la descarga del código haya fallado.
