@@ -48,3 +48,12 @@ jobs:
           git commit -m "Revisión de precios $(date -u +'%Y-%m-%d %H:%M') UTC"
           git pull --rebase --autostash
           git push
+
+      - name: Avisar si algo falló
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node watcher/notify-failure.mjs

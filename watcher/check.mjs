@@ -54,7 +54,8 @@ if (dryRun) {
   fs.mkdirSync(path.dirname(HISTORY), { recursive: true });
   fs.writeFileSync(HISTORY, JSON.stringify(history, null, 1) + '\n');
   if (toSend) {
-    const opts = toSend.kind === 'alert' ? { priority: 'high', tags: ['ship', 'chart_with_downwards_trend'] } : { priority: 'default', tags: ['ship'] };
+    const tags = { alert: ['ship', 'chart_with_downwards_trend'], unusual: ['ship', 'warning'], error: ['warning'] }[toSend.kind] || ['ship'];
+    const opts = { priority: toSend.priority || 'default', tags };
     const { sent, errors } = await notifyAll(channels, toSend.title, toSend.lines, PAGE_URL, opts);
     console.log(`Enviado a: ${sent.join(', ') || 'ninguno'}`);
     for (const e of errors) console.error(`Fallo al avisar → ${e}`);

@@ -23,8 +23,20 @@ Abre https://criscris01.github.io/vigia-crucero/ y agrégala a la pantalla de in
   (pide el token sin mostrarlo y lo guarda como secreto en GitHub).
 - Prueba: en GitHub → Actions → "Vigía de precios" → Run workflow → marca "Enviar un aviso de prueba".
 
+## Qué avisos llegan
+- **Resumen cada 3 horas**: precio de cada fecha, cambio y mínimo histórico.
+- **Bajas y mínimos históricos** (prioridad alta), según `alertCabins`.
+- **Algo inusual en Royal Caribbean** (prioridad alta): una fecha desaparece o aparece, una cabina se queda
+  sin precio, un salto de más de 25 %, o ningún precio visible.
+- **Problemas**: Royal bloquea o cambia su sistema (con la causa probable). Avisa al primer fallo y luego
+  una vez al día si sigue fallando, y también cuando vuelve a funcionar.
+- **Falla del proceso en GitHub**: aviso con enlace al registro.
+- Si GitHub deja de ejecutar revisiones, la página y la extensión muestran una alerta roja (⚠️ / `!`)
+  pasadas 7 horas sin lectura. Este caso no puede llegar como notificación, porque no hay proceso que la envíe.
+
 ## Ajustes
 Edita `data/settings.json` en GitHub (lápiz ✏️ → Commit changes):
+- `summaryEveryRun`: `true` = resumen cada 3 horas; `false` = solo bajas, mínimos y problemas.
 - `alertCabins`: qué precios avisan: `MAIN` (principal), `INTERIOR`, `OUTSIDE`, `BALCONY`, `DELUXE`.
 - `targets`: precio objetivo por fecha, p. ej. `{"2027-03-28": 1200}`.
 

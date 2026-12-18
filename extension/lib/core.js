@@ -247,7 +247,17 @@ export function applyCheck(history, settings, result, now) {
     const error = String(result.message || result);
     h.lastCheck = { t: now, ok: false, error };
     h.checkLog.push({ t: now, ok: false, error });
-    if (wasOk) notification = { kind: 'error', title: '⚠️ No pude leer los precios', lines: [error, 'Volveré a intentar en la próxima revisión.'] };
+    let fails = 0;
+    for (let i = h.checkLog.length - 1; i >= 0 && !h.checkLog[i].ok; i--) fails++;
+    // Aviso en el primer fallo y luego cada 8 seguidos (≈ 1 día con revisiones cada 3 h).
+    if (fails === 1 || fails % 8 === 0) {
+      notification = {
+        kind: 'error',
+        priority: 'high',
+        title: fails === 1 ? '⚠️ Problema: no pude leer los precios' : `⚠️ Sigo sin poder leer los precios (${fails} intentos)`,
+        lines: [errorHint(error), `Detalle: ${error}`, 'Vuelvo a intentar en la próxima revisión.'],
+      };
+    }
   } else {
     const snap = { t: now, sailings: {} };
     const links = {}; const endDates = {};
@@ -257,16 +267,87 @@ export function applyCheck(history, settings, result, now) {
       endDates[date] = s.endDate;
     }
     const alerts = detectAlerts(h.snapshots, snap, settings);
-    const changed = snapshotChanged([...h.snapshots].reverse().find((s) => s.source !== 'manual'), snap);
+    const prevAuto = [...h.snapshots].reverse().find((s) => s.source !== 'manual');
+    const anomalies = prevAuto ? detectAnomalies(prevAuto, snap) : [];
+    const changed = snapshotChanged(prevAuto, snap);
     if (changed) h.snapshots.push(snap);
     h.meta = { name: result.name, ship: result.ship, links, endDates };
     h.lastCheck = { t: now, ok: true, error: null };
-    h.checkLog.push({ t: now, ok: true, changed, alerts: alerts.length });
-    if (alerts.length) notification = { kind: 'alert', title: alertTitle(alerts), lines: alerts.map(alertLine), alerts };
-    else if (!wasOk) notification = { kind: 'recovered', title: '✅ Volví a leer los precios', lines: ['La revisión funcionó de nuevo.'] };
+    h.checkLog.push({ t: now, ok: true, changed, alerts: alerts.length, anomalies: anomalies.length });
+
+    const lines = [
+      ...(!wasOk ? ['✅ La revisión volvió a funcionar.'] : []),
+      ...alerts.map(alertLine),
+      ...anomalies.map((l) => `⚠️ ${l}`),
+    ];
+    const kind = alerts.length ? 'alert' : anomalies.length ? 'unusual' : !wasOk ? 'recovered' : 'summary';
+    if (settings?.summaryEveryRun) lines.push(...(lines.length ? ['', 'Precios ahora:'] : []), ...summaryLines(h.snapshots, prevAuto, snap));
+    if (lines.length) {
+      const title = {
+        alert: alertTitle(alerts),
+        unusual: '⚠️ Crucero: algo inusual en Royal Caribbean',
+        recovered: '✅ Volví a leer los precios',
+        summary: `🛳️ Crucero · resumen ${fmtHour(now)}`,
+      }[kind];
+      notification = { kind, title, lines, priority: kind === 'summary' ? 'default' : 'high', ...(alerts.length ? { alerts } : {}) };
+    }
   }
   h.checkLog = h.checkLog.slice(-60);
   return { history: h, notification };
+}
+
+/** Explicación en palabras simples de un error de revisión. */
+export function errorHint(error) {
+  if (/respondió (403|429|401)/.test(error)) return 'Royal Caribbean podría estar bloqueando las consultas automáticas.';
+  if (/respondió 5\d\d/.test(error)) return 'El sitio de Royal Caribbean tiene problemas en este momento.';
+  if (/no aparece en la búsqueda/.test(error)) return 'El crucero ya no aparece en la búsqueda: puede estar agotado o Royal cambió su catálogo.';
+  if (/formato inesperado|Error del servicio|no es JSON/.test(error)) return 'Royal Caribbean cambió su sistema: hay que ajustar el vigía.';
+  return 'Falla de conexión o del servidor.';
+}
+
+/** Cambios raros entre dos revisiones automáticas: fechas que aparecen o desaparecen, cabinas sin precio, saltos > 25%. */
+export function detectAnomalies(prev, snap) {
+  const out = [];
+  const label = (d) => fmtSailDate(d);
+  const prevDates = Object.keys(prev?.sailings || {});
+  const dates = Object.keys(snap.sailings);
+  for (const d of prevDates) if (!snap.sailings[d]) out.push(`${label(d)}: desapareció de la búsqueda (¿agotada o retirada?)`);
+  for (const d of dates) if (!prev.sailings[d]) out.push(`${label(d)}: nueva fecha disponible`);
+  for (const d of dates) {
+    if (!prev.sailings[d]) continue;
+    for (const c of CABINS) {
+      const a = prev.sailings[d].prices?.[c]; const b = snap.sailings[d].prices?.[c];
+      if (a != null && b == null) out.push(`${label(d)} · ${CABIN_LABELS[c]}: ya no tiene precio (¿agotada?)`);
+      else if (a != null && b != null && Math.abs(b - a) / a > 0.25) {
+        const pct = Math.round(((b - a) / a) * 100);
+        out.push(`${label(d)} · ${CABIN_LABELS[c]}: cambio inusual de ${fmtUSD(a)} a ${fmtUSD(b)} (${pct > 0 ? '+' : ''}${pct}%)`);
+      }
+    }
+  }
+  if (dates.length && dates.every((d) => CABINS.every((c) => snap.sailings[d].prices?.[c] == null))) {
+    out.push('Royal Caribbean no muestra ningún precio para este crucero.');
+  }
+  return out;
+}
+
+/** Una línea por fecha: precio principal, cambio vs. la revisión anterior y mínimo histórico. */
+export function summaryLines(snapshots, prevAuto, snap) {
+  return Object.keys(snap.sailings).sort().map((d) => {
+    const cur = valueOf(snap, d, 'MAIN');
+    const before = prevAuto ? valueOf(prevAuto, d, 'MAIN') : null;
+    let delta = '=';
+    if (cur != null && before != null && Math.ceil(cur) !== Math.ceil(before)) {
+      const diff = Math.ceil(cur) - Math.ceil(before);
+      delta = `${diff < 0 ? '▼' : '▲'} ${fmtUSD(Math.abs(diff))}`;
+    }
+    const st = statsFor([...snapshots.filter((s) => s.t !== snap.t), snap], d, 'MAIN');
+    return `${fmtSailDate(d)}: ${fmtUSD(cur)} (${delta}) · mín ${fmtUSD(st.min)}`;
+  });
+}
+
+const TZ = 'America/Bogota';
+export function fmtHour(t) {
+  return new Date(t).toLocaleTimeString('es-CO', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 export function fmtUSD(v) {
@@ -274,6 +355,7 @@ export function fmtUSD(v) {
 }
 
 export function fmtSailDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
   const [y, m, d] = iso.split('-').map(Number);
   const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   return `${d} ${meses[m - 1]} ${y}`;

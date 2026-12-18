@@ -2,10 +2,18 @@
 // Aquí solo se sincroniza el historial compartido cada 30 minutos y se marca el ícono con ↓ si hubo una baja.
 import { detectAlerts } from './lib/core.js';
 import { loadShared } from './data.js';
+import { staleHours } from './render.js';
 
 async function sync() {
   try {
     const { history, settings } = await loadShared();
+    if (staleHours(history.checkLog) != null) {
+      // La nube lleva más de 7 h sin leer precios: marca roja en el ícono.
+      await chrome.action.setBadgeBackgroundColor({ color: '#b42318' });
+      await chrome.action.setBadgeText({ text: '!' });
+      return;
+    }
+    if ((await chrome.action.getBadgeText({})) === '!') await chrome.action.setBadgeText({ text: '' });
     const snaps = history.snapshots || [];
     const last = snaps[snaps.length - 1];
     if (!last) return;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseCruise, mainPrice, snapshotChanged, seriesFor, statsFor,
-  detectAlerts, recommend, toCSV, buildRequestBody, GROUP_ID, mergeSnapshots, niceTicks, applyCheck,
+  detectAlerts, recommend, toCSV, buildRequestBody, GROUP_ID, mergeSnapshots, niceTicks, applyCheck, detectAnomalies,
 } from '../extension/lib/core.js';
 
 const price = (value, original) => (value == null ? null : { value, originalAmount: original ?? value + 500, discountAmount: 500, retrievedAt: 'x', currency: { code: 'USD' } });
@@ -159,7 +159,7 @@ test('applyCheck: first check stores snapshot and does not alert', () => {
   const { history, notification } = applyCheck(null, settings, cruise({ d: [100, 110, 200, 300] }), 1000);
   assert.equal(history.snapshots.length, 1);
   assert.equal(history.lastCheck.ok, true);
-  assert.deepEqual(history.checkLog, [{ t: 1000, ok: true, changed: true, alerts: 0 }]);
+  assert.deepEqual(history.checkLog, [{ t: 1000, ok: true, changed: true, alerts: 0, anomalies: 0 }]);
   assert.equal(notification, null);
 });
 
@@ -189,6 +189,62 @@ test('applyCheck: error notifies once, then recovery notifies', () => {
   assert.equal(e2.notification, null);
   const ok = applyCheck(e2.history, settings, cruise({ d: [100, 110, 200, 300] }), 4000);
   assert.equal(ok.notification.kind, 'recovered');
+});
+
+test('applyCheck: with summaryEveryRun sends a summary even without changes', () => {
+  const s = { ...settings, summaryEveryRun: true };
+  const h1 = applyCheck(null, s, cruise({ d: [100, 110, 200, 300] }), 1000).history;
+  const { notification } = applyCheck(h1, s, cruise({ d: [100, 110, 200, 300] }), Date.UTC(2026, 11, 18, 15, 17));
+  assert.equal(notification.kind, 'summary');
+  assert.match(notification.title, /resumen.*10:17/);
+  assert.equal(notification.priority, 'default');
+  assert.ok(notification.lines.some((l) => l.startsWith('d: $100 (=) · mín $100')));
+});
+
+test('applyCheck: alerts come first, then the summary', () => {
+  const s = { ...settings, summaryEveryRun: true };
+  const h1 = applyCheck(null, s, cruise({ d: [100, 110, 200, 300] }), 1000).history;
+  const { notification } = applyCheck(h1, s, cruise({ d: [95, 110, 200, 300] }), 2000);
+  assert.equal(notification.kind, 'alert');
+  assert.equal(notification.priority, 'high');
+  assert.match(notification.lines[0], /MÍNIMO HISTÓRICO/);
+  assert.ok(notification.lines.includes('Precios ahora:'));
+  assert.ok(notification.lines.some((l) => l.startsWith('d: $95 (▼ $5)')));
+});
+
+test('detectAnomalies: missing date, new date, sold out cabin, unusual jump', () => {
+  const prev = snap(0, { a: [100, 110, 200, 300], b: [100, 110, 200, 300] });
+  const now = snap(1, { a: [100, null, 290, 300], c: [1, 1, 1, 1] });
+  const lines = detectAnomalies(prev, now);
+  assert.equal(lines.length, 4);
+  assert.ok(lines.some((l) => /b: desapareció/.test(l)));
+  assert.ok(lines.some((l) => /c: nueva fecha/.test(l)));
+  assert.ok(lines.some((l) => /a · Exterior: ya no tiene precio/.test(l)));
+  assert.ok(lines.some((l) => /a · Balcón: cambio inusual .*\+45%/.test(l)));
+});
+
+test('detectAnomalies: nothing for normal moves; everything empty is flagged', () => {
+  assert.deepEqual(detectAnomalies(snap(0, { a: [100, 110, 200, 300] }), snap(1, { a: [90, 105, 210, 280] })), []);
+  const lines = detectAnomalies(snap(0, { a: [100, 110, 200, 300] }), snap(1, { a: [null, null, null, null] }));
+  assert.ok(lines.some((l) => /ningún precio/.test(l)));
+});
+
+test('applyCheck: unusual change sends an "unusual" notification', () => {
+  const h1 = applyCheck(null, settings, cruise({ d: [100, 110, 200, 300] }), 1000).history;
+  const { notification, history } = applyCheck(h1, { ...settings, alertCabins: [] }, cruise({ d: [100, 110, 300, 300] }), 2000);
+  assert.equal(notification.kind, 'unusual');
+  assert.match(notification.title, /inusual/);
+  assert.equal(history.checkLog.at(-1).anomalies, 1);
+});
+
+test('applyCheck: errors explain the likely cause and remind every 8 failures', () => {
+  let h = applyCheck(null, settings, cruise({ d: [100, 110, 200, 300] }), 0).history;
+  const first = applyCheck(h, settings, new Error('Royal Caribbean respondió 403'), 1);
+  assert.match(first.notification.lines.join(' '), /bloqueando/);
+  h = first.history;
+  let reminder = null;
+  for (let i = 2; i <= 8; i++) { const r = applyCheck(h, settings, new Error('Royal Caribbean respondió 403'), i); h = r.history; reminder = r.notification ?? reminder; }
+  assert.match(reminder.title, /8 intentos/);
 });
 
 test('applyCheck: keeps only the last 60 log entries', () => {

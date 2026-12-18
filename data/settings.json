@@ -1,4 +1,5 @@
 {
+  "summaryEveryRun": true,
   "alertCabins": ["MAIN", "INTERIOR", "OUTSIDE", "BALCONY", "DELUXE"],
   "targets": {}
 }

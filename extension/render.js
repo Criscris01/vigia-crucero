@@ -21,6 +21,21 @@ export function fmtDay(t) {
   return new Date(t).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
 }
 
+export const STALE_HOURS = 7;
+
+/** Horas desde la última revisión exitosa en la nube, o null si va al día. */
+export function staleHours(checkLog, now = Date.now()) {
+  const lastOk = [...(checkLog || [])].reverse().find((e) => e.ok);
+  if (!lastOk) return null;
+  const h = (now - lastOk.t) / 3600000;
+  return h > STALE_HOURS ? Math.floor(h) : null;
+}
+
+export function staleBanner(checkLog) {
+  const h = staleHours(checkLog);
+  return h == null ? '' : `<div class="banner bad">⚠️ La nube no ha leído precios desde hace ${h} horas. Revisa GitHub → Actions (puede estar pausado o fallando).</div>`;
+}
+
 export function statusText(lastCheck, count) {
   if (!lastCheck) return 'Aún no hay revisiones.';
   const when = fmtWhen(lastCheck.t);

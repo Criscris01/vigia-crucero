@@ -22,6 +22,8 @@ button:disabled { opacity: .6; cursor: wait; }
 .delta.up { color: var(--bad); background: var(--bad-bg); }
 .pricerow { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; }
 .tag { font-size: 12px; font-weight: 600; color: var(--navy); background: var(--ok-bg); padding: 1px 6px; border-radius: 10px; }
+.banner { background: var(--mid-bg); color: var(--mid); border-radius: 8px; padding: 8px 12px; margin: 10px 0; font-size: 13px; }
+.banner.bad { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
 .atmin { color: var(--good); font-weight: 600; }
 .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
 .pill.buen { background: var(--good-bg); color: var(--good); font-weight: 600; }

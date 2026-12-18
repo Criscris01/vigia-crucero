@@ -1,5 +1,5 @@
 import { CABINS, CABIN_LABELS, seriesFor, statsFor, recommend, toCSV, niceTicks, fmtUSD, fmtSailDate } from './lib/core.js';
-import { esc, fmtWhen, fmtDay, statusText, sailingCard } from './render.js';
+import { esc, fmtWhen, fmtDay, statusText, sailingCard, staleBanner } from './render.js';
 import { loadShared, isExtension, nextCronTime, ACTIONS_URL, SETTINGS_EDIT_URL } from './data.js';
 
 const $ = (id) => document.getElementById(id);
@@ -105,7 +105,7 @@ function render() {
   const snapshots = history.snapshots || [];
   $('status').innerHTML = statusText(history.lastCheck, snapshots.length);
   $('next').textContent = `Próxima revisión en la nube: ~${fmtWhen(nextCronTime())} · actualizado aquí ${fmtWhen(fetchedAt)}`;
-  $('banner').innerHTML = offline ? `<div class="banner">Sin conexión con GitHub (${esc(error)}). Muestro la última copia guardada.</div>` : '';
+  $('banner').innerHTML = (offline ? `<div class="banner">Sin conexión con GitHub (${esc(error)}). Muestro la última copia guardada.</div>` : '') + staleBanner(history.checkLog);
   if (history.meta?.name) $('title').textContent = `${history.meta.name} · ${history.meta.ship}`;
   const last = [...snapshots].reverse().find((s) => s.source !== 'manual') || snapshots[snapshots.length - 1];
   const dates = last ? Object.keys(last.sailings).sort() : [];

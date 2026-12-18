@@ -1,5 +1,5 @@
 import { PAGE_URL } from './lib/core.js';
-import { statusText, sailingCard, esc } from './render.js';
+import { statusText, sailingCard, esc, staleBanner } from './render.js';
 import { loadShared } from './data.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,7 +9,7 @@ async function render() {
   try {
     const { history, offline, error } = await loadShared();
     const snapshots = history.snapshots || [];
-    $('status').innerHTML = statusText(history.lastCheck, snapshots.length) + (offline ? `<br><span class="err">Sin conexión (${esc(error)}): copia guardada.</span>` : '');
+    $('status').innerHTML = statusText(history.lastCheck, snapshots.length) + (offline ? `<br><span class="err">Sin conexión (${esc(error)}): copia guardada.</span>` : '') + staleBanner(history.checkLog);
     if (history.meta?.name) $('title').textContent = `${history.meta.name} · ${history.meta.ship}`;
     const last = [...snapshots].reverse().find((s) => s.source !== 'manual');
     $('list').innerHTML = last
