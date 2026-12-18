@@ -41,7 +41,8 @@ async function main() {
   if (process.env.DRY_RUN) { console.log(`(simulación) ${title}`); return; }
 
   const sent = [];
-  const { TELEGRAM_BOT_TOKEN: tk, TELEGRAM_CHAT_ID: chat, NTFY_TOPIC: topic } = process.env;
+  const clean = (v) => (v || '').trim() || null;
+  const [tk, chat, topic, ntfyToken] = ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'NTFY_TOPIC', 'NTFY_TOKEN'].map((k) => clean(process.env[k]));
   if (tk && chat) {
     const r = await fetch(`https://api.telegram.org/bot${tk}/sendMessage`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
@@ -50,7 +51,7 @@ async function main() {
     if (r.ok) sent.push('telegram'); else console.error(`Telegram: ${r.status}`);
   }
   if (topic) {
-    const auth = process.env.NTFY_TOKEN ? { authorization: `Bearer ${process.env.NTFY_TOKEN}` } : {};
+    const auth = ntfyToken ? { authorization: `Bearer ${ntfyToken}` } : {};
     const r = await fetch('https://ntfy.sh', {
       method: 'POST', headers: { 'content-type': 'application/json', ...auth },
       body: JSON.stringify({ topic, title, message: lines.join('\n'), priority: 5, tags: ['rotating_light'], click: url }),

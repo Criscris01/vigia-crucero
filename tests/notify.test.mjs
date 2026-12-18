@@ -30,10 +30,11 @@ test('notifyAll sends to ntfy and telegram with title, lines and link', async ()
   assert.match(tg.body.text, /<b>Título<\/b>\n• a\n• b/);
 });
 
-test('ntfy uses the account token when NTFY_TOKEN is set', async () => {
+test('ntfy uses the account token when NTFY_TOKEN is set (whitespace trimmed)', async () => {
   const calls = [];
-  await notifyAll(channelsFromEnv({ NTFY_TOPIC: 'topic', NTFY_TOKEN: 'tk_abc' }), 'T', ['a'], null, {}, fakeFetch(calls));
+  await notifyAll(channelsFromEnv({ NTFY_TOPIC: ' topic\n', NTFY_TOKEN: 'tk_abc \n' }), 'T', ['a'], null, {}, fakeFetch(calls));
   assert.equal(calls[0].headers.authorization, 'Bearer tk_abc');
+  assert.equal(calls[0].body.topic, 'topic');
 });
 
 test('when ntfy hits its daily quota, Telegram says so', async () => {

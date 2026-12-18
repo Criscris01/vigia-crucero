@@ -1,6 +1,8 @@
 // Envío de avisos a Telegram y ntfy. Cada canal es opcional: si falta su configuración, se omite.
 
-export function channelsFromEnv(env = process.env) {
+export function channelsFromEnv(rawEnv = process.env) {
+  // Se quitan espacios o saltos de línea que pudieron colarse al pegar los secretos.
+  const env = Object.fromEntries(Object.entries(rawEnv).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]));
   return {
     telegram: env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID ? { token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID } : null,
     // NTFY_TOKEN (opcional): con cuenta, ntfy.sh cuenta el límite diario por usuario y no por la
