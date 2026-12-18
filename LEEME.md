@@ -34,6 +34,35 @@ Abre https://criscris01.github.io/vigia-crucero/ y agrégala a la pantalla de in
 - Si GitHub deja de ejecutar revisiones, la página y la extensión muestran una alerta roja (⚠️ / `!`)
   pasadas 7 horas sin lectura. Este caso no puede llegar como notificación, porque no hay proceso que la envíe.
 
+## Para que las revisiones nunca se detengan
+El reloj de GitHub no garantiza nada: puede atrasar o saltarse ejecuciones. Pasó el 18 dic, cuando no
+corrió ninguna en 6 horas. Por eso hay varias capas:
+1. **GitHub dispara cada 30 min** y el script solo revisa si pasaron ~3 h desde la última revisión buena.
+   Si GitHub se salta varias, la siguiente que corra recupera.
+2. **Reloj externo (cron-job.org)**: dispara lo mismo cada 30 min por la API de GitHub. Es independiente
+   del reloj de GitHub. Si el disparo falla (por ejemplo, el token venció), cron-job.org te avisa por correo.
+3. **Aviso de pausa**: si pasan más de 4,5 h sin revisar, la siguiente revisión te avisa por Telegram y ntfy.
+4. **Alerta roja** en la página y en la extensión si pasan más de 7 h sin lectura.
+
+### Configurar el reloj externo (una sola vez)
+1. **Token de GitHub** (solo para disparar revisiones): en GitHub → Settings → Developer settings →
+   Personal access tokens → **Fine-grained tokens** → Generate new token.
+   - Repository access: *Only select repositories* → `vigia-crucero`.
+   - Permissions → Repository → **Actions: Read and write**. Nada más.
+   - Expiración: la máxima que permita. Anota la fecha para renovarlo.
+2. **cron-job.org**: crea una cuenta gratis → *Create cronjob*:
+   - URL: `https://api.github.com/repos/Criscris01/vigia-crucero/actions/workflows/vigia.yml/dispatches`
+   - Execution schedule: **Every 30 minutes**.
+   - Pestaña *Advanced*:
+     - Request method: **POST**
+     - Headers:
+       - `Authorization`: `Bearer TU_TOKEN`
+       - `Accept`: `application/vnd.github+json`
+       - `Content-Type`: `application/json`
+     - Request body: `{"ref":"main","inputs":{"force":"false"}}`
+   - Notifications: activa "on failure".
+   - Guarda y pulsa *Test run*: debe responder **204**.
+
 ## Ajustes
 Edita `data/settings.json` en GitHub (lápiz ✏️ → Commit changes):
 - `summaryEveryRun`: `true` = resumen cada 3 horas; `false` = solo bajas, mínimos y problemas.
