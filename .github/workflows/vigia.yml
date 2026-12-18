@@ -29,7 +29,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # Siempre la versión más nueva de main: una ejecución programada que GitHub atrasó traería
+      # el historial de cuando debió correr y chocaría al guardar (falla del 18 dic).
       - uses: actions/checkout@v5
+        with:
+          ref: main
 
       - uses: actions/setup-node@v5
         with:
@@ -49,14 +53,14 @@ jobs:
           ${{ inputs.test_notify && '--test-notify' || '' }}
 
       - name: Guardar historial
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           git config user.name "vigia-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.json
-          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
-          git commit -m "Revisión de precios $(date -u +'%Y-%m-%d %H:%M') UTC"
-          git pull --rebase --autostash
-          git push
+          bash watcher/save.sh
 
       - name: Avisar si algo falló
         if: failure()
