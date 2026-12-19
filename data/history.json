@@ -340,6 +340,13 @@
    "changed": false,
    "alerts": 0,
    "anomalies": 0
+  },
+  {
+   "t": 1797658222588,
+   "ok": true,
+   "changed": false,
+   "alerts": 0,
+   "anomalies": 0
   }
  ],
  "meta": {
@@ -359,7 +366,7 @@
   }
  },
  "lastCheck": {
-  "t": 1797647423935,
+  "t": 1797658222588,
   "ok": true,
   "error": null
  }
