@@ -411,6 +411,11 @@
    "t": 1797746800295,
    "ok": false,
    "error": "Royal Caribbean respondió 503"
+  },
+  {
+   "t": 1797748220820,
+   "ok": false,
+   "error": "Royal Caribbean respondió 503"
   }
  ],
  "meta": {
@@ -430,7 +435,7 @@
   }
  },
  "lastCheck": {
-  "t": 1797746800295,
+  "t": 1797748220820,
   "ok": false,
   "error": "Royal Caribbean respondió 503"
  }
