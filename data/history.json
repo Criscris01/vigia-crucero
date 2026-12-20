@@ -435,6 +435,13 @@
    "changed": false,
    "alerts": 0,
    "anomalies": 0
+  },
+  {
+   "t": 1797773422328,
+   "ok": true,
+   "changed": false,
+   "alerts": 0,
+   "anomalies": 0
   }
  ],
  "meta": {
@@ -454,7 +461,7 @@
   }
  },
  "lastCheck": {
-  "t": 1797762620236,
+  "t": 1797773422328,
   "ok": true,
   "error": null
  }
