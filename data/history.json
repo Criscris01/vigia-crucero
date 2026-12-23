@@ -868,6 +868,13 @@
    "changed": false,
    "alerts": 0,
    "anomalies": 0
+  },
+  {
+   "t": 1798065021194,
+   "ok": true,
+   "changed": false,
+   "alerts": 0,
+   "anomalies": 0
   }
  ],
  "meta": {
@@ -887,7 +894,7 @@
   }
  },
  "lastCheck": {
-  "t": 1798054249144,
+  "t": 1798065021194,
   "ok": true,
   "error": null
  }
