@@ -943,6 +943,13 @@
    "changed": true,
    "alerts": 3,
    "anomalies": 0
+  },
+  {
+   "t": 1798086639462,
+   "ok": true,
+   "changed": false,
+   "alerts": 0,
+   "anomalies": 0
   }
  ],
  "meta": {
@@ -962,7 +969,7 @@
   }
  },
  "lastCheck": {
-  "t": 1798075820293,
+  "t": 1798086639462,
   "ok": true,
   "error": null
  }
