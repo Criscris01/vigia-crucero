@@ -575,16 +575,70 @@
      }
     }
    }
+  },
+  {
+   "t": 1798183823835,
+   "sailings": {
+    "2027-03-14": {
+     "prices": {
+      "INTERIOR": 1289.02,
+      "OUTSIDE": 1317.02,
+      "BALCONY": 1609.02,
+      "DELUXE": 1716.52
+     },
+     "original": {
+      "INTERIOR": 2211.02,
+      "OUTSIDE": 2254.02,
+      "BALCONY": 2778.02,
+      "DELUXE": 3464.02
+     }
+    },
+    "2027-03-28": {
+     "prices": {
+      "INTERIOR": 1280.52,
+      "OUTSIDE": 1287.02,
+      "BALCONY": 1978.52,
+      "DELUXE": 1872.52
+     },
+     "original": {
+      "INTERIOR": 2197.02,
+      "OUTSIDE": 2207.02,
+      "BALCONY": 3364.02,
+      "DELUXE": 3712.02
+     }
+    },
+    "2027-04-11": {
+     "prices": {
+      "INTERIOR": 1256.68,
+      "OUTSIDE": 1256.68,
+      "BALCONY": 1731.18,
+      "DELUXE": 1995.18
+     },
+     "original": {
+      "INTERIOR": 2137.18,
+      "OUTSIDE": 2137.18,
+      "BALCONY": 2809.18,
+      "DELUXE": 3695.18
+     }
+    },
+    "2028-04-02": {
+     "prices": {
+      "INTERIOR": 1337.31,
+      "OUTSIDE": 1337.31,
+      "BALCONY": 1869.81,
+      "DELUXE": 1875.31
+     },
+     "original": {
+      "INTERIOR": 2028.31,
+      "OUTSIDE": 2028.31,
+      "BALCONY": 2842.31,
+      "DELUXE": 3243.31
+     }
+    }
+   }
   }
  ],
  "checkLog": [
-  {
-   "t": 1797623110795,
-   "ok": true,
-   "changed": false,
-   "alerts": 0,
-   "anomalies": 0
-  },
   {
    "t": 1797624902902,
    "ok": true,
@@ -987,6 +1041,13 @@
    "changed": false,
    "alerts": 0,
    "anomalies": 0
+  },
+  {
+   "t": 1798183823835,
+   "ok": true,
+   "changed": true,
+   "alerts": 5,
+   "anomalies": 0
   }
  ],
  "meta": {
@@ -1006,7 +1067,7 @@
   }
  },
  "lastCheck": {
-  "t": 1798173021995,
+  "t": 1798183823835,
   "ok": true,
   "error": null
  }
