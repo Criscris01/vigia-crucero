@@ -640,13 +640,6 @@
  ],
  "checkLog": [
   {
-   "t": 1797701419717,
-   "ok": true,
-   "changed": false,
-   "alerts": 0,
-   "anomalies": 0
-  },
-  {
    "t": 1797712235450,
    "ok": true,
    "changed": false,
@@ -1048,6 +1041,13 @@
    "changed": false,
    "alerts": 0,
    "anomalies": 0
+  },
+  {
+   "t": 1798302619787,
+   "ok": true,
+   "changed": false,
+   "alerts": 0,
+   "anomalies": 0
   }
  ],
  "meta": {
@@ -1067,7 +1067,7 @@
   }
  },
  "lastCheck": {
-  "t": 1798291820348,
+  "t": 1798302619787,
   "ok": true,
   "error": null
  }
