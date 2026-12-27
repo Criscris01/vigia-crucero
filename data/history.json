@@ -640,11 +640,6 @@
  ],
  "checkLog": [
   {
-   "t": 1797744620080,
-   "ok": false,
-   "error": "Royal Caribbean respondió 503"
-  },
-  {
    "t": 1797746427796,
    "ok": false,
    "error": "Royal Caribbean respondió 503"
@@ -1048,6 +1043,13 @@
    "changed": false,
    "alerts": 0,
    "anomalies": 0
+  },
+  {
+   "t": 1798345821317,
+   "ok": true,
+   "changed": false,
+   "alerts": 0,
+   "anomalies": 0
   }
  ],
  "meta": {
@@ -1067,7 +1069,7 @@
   }
  },
  "lastCheck": {
-  "t": 1798335019812,
+  "t": 1798345821317,
   "ok": true,
   "error": null
  }
